@@ -1203,8 +1203,9 @@ button:focus-visible {
 }
 
 .browser-frame--modal .browser-viewport {
-  aspect-ratio: 16 / 9;
-  max-height: 35svh;
+  aspect-ratio: auto;
+  width: 100%;
+  height: clamp(13rem, 35svh, 20.5rem);
 }
 
 .project-modal-head {
