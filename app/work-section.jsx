@@ -1,10 +1,72 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { projects } from './data';
+import ProjectPreview from './project-preview';
 
 export default function WorkSection() {
   const [viewMode, setViewMode] = useState('gallery');
+  const [activeProject, setActiveProject] = useState(null);
+  const [hoveredId, setHoveredId] = useState(projects[0].id);
+  const lastTriggerRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const modalRef = useRef(null);
+
+  useEffect(() => {
+    if (!activeProject) return undefined;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
+
+    function onKeyDown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeProject]);
+
+  function openModal(project, triggerEl) {
+    lastTriggerRef.current = triggerEl;
+    setActiveProject(project);
+  }
+
+  function closeModal() {
+    setActiveProject(null);
+    requestAnimationFrame(() => {
+      lastTriggerRef.current?.focus();
+    });
+  }
+
+  function handleTiltMove(event) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const card = event.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    card.style.setProperty('--mx', `${x * 100}%`);
+    card.style.setProperty('--my', `${y * 100}%`);
+    card.style.setProperty('--tilt-x', `${(0.5 - y) * 5.5}deg`);
+    card.style.setProperty('--tilt-y', `${(x - 0.5) * 5.5}deg`);
+  }
+
+  function handleTiltReset(event) {
+    const card = event.currentTarget;
+    card.style.removeProperty('--tilt-x');
+    card.style.removeProperty('--tilt-y');
+    card.style.removeProperty('--mx');
+    card.style.removeProperty('--my');
+  }
+
+  const hoveredProject = projects.find((item) => item.id === hoveredId) ?? projects[0];
 
   return (
     <section className="section work-section" id="work" aria-labelledby="work-title">
@@ -17,9 +79,14 @@ export default function WorkSection() {
 
           <div className="work-head-aside">
             <p className="section-intro">
-              Four real builds shipped for clothing brands, a gaming community, and a gadget store.
+              Click any project to inspect a closer preview, or open the live website directly.
             </p>
             <div className="view-switch" role="group" aria-label="Choose project view">
+              <span
+                className="view-switch-indicator"
+                aria-hidden="true"
+                style={{ transform: viewMode === 'index' ? 'translateX(100%)' : 'translateX(0%)' }}
+              />
               <button
                 type="button"
                 className={viewMode === 'gallery' ? 'is-active' : undefined}
@@ -45,27 +112,20 @@ export default function WorkSection() {
             {projects.map((project, index) => (
               <article
                 key={project.id}
-                className={`project-item project-item--${project.layout}`}
+                className={`project-card project-card--${project.layout}`}
+                style={{ '--card-accent': project.accent }}
                 data-reveal
+                onPointerMove={handleTiltMove}
+                onPointerLeave={handleTiltReset}
               >
-                <a
-                  className="project-media-link"
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Visit ${project.name} (${project.domain})`}
+                <button
+                  type="button"
+                  className="project-preview-trigger"
+                  aria-label={`Open preview of ${project.name}`}
+                  onClick={(event) => openModal(project, event.currentTarget)}
                 >
-                  <div className="project-media">
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt}
-                      width="1344"
-                      height="756"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                </a>
+                  <ProjectPreview project={project} priority={index === 0} />
+                </button>
 
                 <div className="project-body">
                   <div className="project-meta">
@@ -74,19 +134,31 @@ export default function WorkSection() {
                   </div>
 
                   <h3>
-                    <a
-                      href={project.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      className="project-title-button"
+                      onClick={(event) => openModal(project, event.currentTarget)}
                     >
                       {project.name}
-                    </a>
+                    </button>
                   </h3>
 
                   <p className="project-summary">{project.summary}</p>
 
+                  <ul className="project-tags" aria-label={`${project.name} highlights`}>
+                    {project.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
                   <div className="project-footer">
-                    <span className="project-domain">{project.domain}</span>
+                    <button
+                      type="button"
+                      className="preview-chip"
+                      onClick={(event) => openModal(project, event.currentTarget)}
+                    >
+                      Quick preview
+                    </button>
                     <a
                       className="text-link"
                       href={project.href}
@@ -96,46 +168,118 @@ export default function WorkSection() {
                       Visit site
                     </a>
                   </div>
-
-                  {index === 0 || index === 3 ? (
-                    <ul className="project-tags" aria-label={`${project.name} highlights`}>
-                      {project.highlights.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  ) : null}
                 </div>
               </article>
             ))}
           </div>
         ) : (
-          <div className="work-index" role="region" aria-label="Project index">
-            <div className="work-index-head" aria-hidden="true">
-              <span>Project</span>
-              <span>Type</span>
-              <span>Domain</span>
-              <span>Link</span>
+          <div className="work-index-layout">
+            <div className="work-index" role="region" aria-label="Project index">
+              <div className="work-index-head" aria-hidden="true">
+                <span>Project</span>
+                <span>Type</span>
+                <span>Domain</span>
+                <span>Action</span>
+              </div>
+              <ul>
+                {projects.map((project) => (
+                  <li key={project.id}>
+                    <div
+                      className={`work-index-row${hoveredId === project.id ? ' is-hovered' : ''}`}
+                      onMouseEnter={() => setHoveredId(project.id)}
+                      onFocus={() => setHoveredId(project.id)}
+                    >
+                      <button
+                        type="button"
+                        className="work-index-name-btn"
+                        onClick={(event) => openModal(project, event.currentTarget)}
+                      >
+                        {project.name}
+                      </button>
+                      <span className="work-index-category">{project.category}</span>
+                      <span className="work-index-domain">{project.domain}</span>
+                      <a
+                        className="text-link"
+                        href={project.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Visit site
+                      </a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul>
-              {projects.map((project) => (
-                <li key={project.id}>
-                  <a
-                    className="work-index-row"
-                    href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="work-index-name">{project.name}</span>
-                    <span className="work-index-category">{project.category}</span>
-                    <span className="work-index-domain">{project.domain}</span>
-                    <span className="text-link">Visit site</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+
+            <div className="work-index-preview" aria-hidden="true">
+              <ProjectPreview project={hoveredProject} size="compact" />
+              <p>{hoveredProject.role}</p>
+            </div>
           </div>
         )}
       </div>
+
+      {activeProject ? (
+        <div
+          className="project-modal-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeModal();
+          }}
+        >
+          <div
+            ref={modalRef}
+            className="project-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-project-title"
+          >
+            <div className="project-modal-head">
+              <div>
+                <p className="spotlight-role">{activeProject.role}</p>
+                <h3 id="modal-project-title">{activeProject.name}</h3>
+              </div>
+              <button
+                ref={closeBtnRef}
+                type="button"
+                className="modal-close"
+                aria-label="Close project preview"
+                onClick={closeModal}
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="project-modal-media">
+              <ProjectPreview project={activeProject} size="modal" />
+              <p className="preview-note">{activeProject.previewNote}</p>
+            </div>
+
+            <div className="project-modal-body">
+              <p>{activeProject.fullStory}</p>
+              <ul className="project-modal-tags" aria-label="Highlights">
+                {activeProject.highlights.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <div className="project-modal-actions">
+                <a
+                  className="button-primary"
+                  href={activeProject.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open {activeProject.domain}
+                </a>
+                <a className="button-secondary" href="#contact" onClick={closeModal}>
+                  Build something similar
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -1,11 +1,5 @@
-import {
-  FIVERR_URL,
-  WHATSAPP_DISPLAY,
-  WHATSAPP_URL,
-  journey,
-  processSteps,
-  services,
-} from './data';
+import { journey, processSteps, services } from './data';
+import ContactActions from './contact-actions';
 import MotionEffects from './motion-effects';
 import SiteHeader from './site-header';
 import SpotlightSection from './spotlight-section';
@@ -17,6 +11,7 @@ export default function Home() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <div className="scroll-progress" aria-hidden="true" />
       <SiteHeader />
       <MotionEffects />
 
@@ -24,6 +19,7 @@ export default function Home() {
         {/* 1. Opening / Hero */}
         <section className="hero" id="home" aria-labelledby="hero-title">
           <div className="hero-visual" aria-hidden="true" />
+          <div className="hero-ambient" aria-hidden="true" />
           <div className="hero-shell">
             <div className="hero-content">
               <h1 id="hero-title">
@@ -56,7 +52,10 @@ export default function Home() {
               <span aria-hidden="true" />
               Scroll to explore
             </a>
-            <p className="hero-location">Web &amp; app development · Bangladesh</p>
+            <p className="hero-status">
+              <span className="status-dot" aria-hidden="true" />
+              Available for web &amp; app builds · Bangladesh
+            </p>
           </div>
         </section>
 
@@ -93,7 +92,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 3. Selected Work (Gallery / Index) */}
+        {/* 3. Selected Work (Browser-framed previews + Modal + Index) */}
         <WorkSection />
 
         {/* 4. Closer Look Spotlight */}
@@ -219,48 +218,7 @@ export default function Home() {
               Tell me what kind of website or app you want to build, and I’ll get back to you with
               the clearest next step.
             </p>
-
-            <div className="contact-actions">
-              <a
-                className="button-primary"
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Message on WhatsApp
-              </a>
-              <a
-                className="button-secondary"
-                href={FIVERR_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Hire me on Fiverr
-              </a>
-            </div>
-
-            <dl className="contact-meta">
-              <div>
-                <dt>WhatsApp</dt>
-                <dd>
-                  <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                    {WHATSAPP_DISPLAY}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt>Fiverr</dt>
-                <dd>
-                  <a href={FIVERR_URL} target="_blank" rel="noopener noreferrer">
-                    fiverr.com/nabil_bin_kamal
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt>Based in</dt>
-                <dd>Bangladesh</dd>
-              </div>
-            </dl>
+            <ContactActions />
           </div>
         </section>
       </main>

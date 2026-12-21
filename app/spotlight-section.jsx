@@ -1,11 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { spotlights } from './data';
+import { projects, spotlights } from './data';
+import ProjectPreview from './project-preview';
 
 export default function SpotlightSection() {
   const [selectedId, setSelectedId] = useState(spotlights[0].id);
-  const current = spotlights.find((item) => item.id === selectedId) ?? spotlights[0];
+  const currentIndex = Math.max(
+    0,
+    spotlights.findIndex((item) => item.id === selectedId),
+  );
+  const current = spotlights[currentIndex] ?? spotlights[0];
+  const matchedProject = projects.find((item) => item.id === current.id) ?? projects[1];
 
   function handleTabKeyDown(event, index) {
     let nextIndex = null;
@@ -30,6 +36,11 @@ export default function SpotlightSection() {
           </div>
 
           <div className="spotlight-tabs" role="tablist" aria-label="Choose a featured project">
+            <span
+              className="spotlight-tab-indicator"
+              aria-hidden="true"
+              style={{ transform: `translateX(${currentIndex * 100}%)` }}
+            />
             {spotlights.map((item, index) => {
               const active = item.id === current.id;
               return (
@@ -53,11 +64,11 @@ export default function SpotlightSection() {
         </div>
 
         <div
+          key={current.id}
           id={`panel-${current.id}`}
           role="tabpanel"
           aria-labelledby={`tab-${current.id}`}
-          className="spotlight-panel"
-          data-reveal
+          className="spotlight-panel is-switching"
         >
           <div className="spotlight-copy">
             <p className="spotlight-role">{current.role}</p>
@@ -83,15 +94,8 @@ export default function SpotlightSection() {
             </a>
           </div>
 
-          <div className="spotlight-media">
-            <img
-              src={current.image}
-              alt={current.imageAlt}
-              width="1344"
-              height="756"
-              loading="lazy"
-              decoding="async"
-            />
+          <div className="spotlight-media-wrap">
+            <ProjectPreview project={matchedProject} size="spotlight" />
           </div>
         </div>
       </div>
