@@ -71,13 +71,13 @@ export default function WorkSection() {
   return (
     <section className="section work-section" id="work" aria-labelledby="work-title">
       <div className="section-shell">
-        <div className="section-head" data-reveal>
-          <div className="section-title-group">
+        <div className="section-head">
+          <div className="section-title-group" data-anim="mask-up">
             <p className="section-label">Selected work</p>
             <h2 id="work-title">Live websites &amp;&nbsp;platforms.</h2>
           </div>
 
-          <div className="work-head-aside">
+          <div className="work-head-aside" data-anim="fade-up" data-delay="1">
             <p className="section-intro">
               Click any project to inspect a closer preview, or open the live website directly.
             </p>
@@ -109,12 +109,22 @@ export default function WorkSection() {
 
         {viewMode === 'gallery' ? (
           <div className="work-gallery">
-            {projects.map((project, index) => (
+            {projects.map((project, index) => {
+              const cardAnim =
+                project.layout === 'wide-left'
+                  ? 'card-left'
+                  : project.layout === 'wide-right'
+                    ? 'card-right'
+                    : index % 2 === 1
+                      ? 'card-left'
+                      : 'card-right';
+              return (
               <article
                 key={project.id}
                 className={`project-card project-card--${project.layout}`}
                 style={{ '--card-accent': project.accent }}
-                data-reveal
+                data-anim={cardAnim}
+                data-delay={project.layout === 'split' ? String((index + 1) % 2) : '0'}
                 onPointerMove={handleTiltMove}
                 onPointerLeave={handleTiltReset}
               >
@@ -170,7 +180,8 @@ export default function WorkSection() {
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="work-index-layout">

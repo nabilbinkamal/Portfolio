@@ -20,6 +20,11 @@ export default function Home() {
         <section className="hero" id="home" aria-labelledby="hero-title">
           <div className="hero-visual" aria-hidden="true" />
           <div className="hero-ambient" aria-hidden="true" />
+          <div className="ambient-orbs" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
           <div className="hero-shell">
             <div className="hero-content">
               <h1 id="hero-title">
@@ -62,29 +67,31 @@ export default function Home() {
         {/* 2. Overview / First-Scroll Statement */}
         <section className="section overview-section" id="overview" aria-labelledby="overview-title">
           <div className="section-shell">
-            <div className="overview-grid" data-reveal>
-              <p className="section-label">Overview</p>
+            <div className="overview-grid">
+              <p className="section-label" data-anim="slide-left">
+                Overview
+              </p>
               <div className="overview-copy">
-                <h2 id="overview-title">
+                <h2 id="overview-title" data-anim="mask-up">
                   Websites and apps built for real&nbsp;launches.
                 </h2>
-                <p>
+                <p data-anim="fade-up" data-delay="1">
                   Whether you are opening an online store, running a community marketplace, or
                   turning a new idea into an app, I handle the build from structure to live domain.
                 </p>
               </div>
             </div>
 
-            <dl className="overview-facts" data-reveal>
-              <div>
+            <dl className="overview-facts">
+              <div data-anim="rise-scale" data-delay="0">
                 <dt>Focus</dt>
                 <dd>Websites, e-commerce stores &amp; apps</dd>
               </div>
-              <div>
+              <div data-anim="rise-scale" data-delay="1">
                 <dt>Live work</dt>
                 <dd>4 shipped websites across retail &amp; gaming</dd>
               </div>
-              <div>
+              <div data-anim="rise-scale" data-delay="2">
                 <dt>Working with me</dt>
                 <dd>Direct communication via WhatsApp or Fiverr</dd>
               </div>
@@ -101,20 +108,25 @@ export default function Home() {
         {/* 5. Services */}
         <section className="section services-section" id="services" aria-labelledby="services-title">
           <div className="section-shell">
-            <div className="section-head" data-reveal>
-              <div className="section-title-group">
+            <div className="section-head">
+              <div className="section-title-group" data-anim="mask-up">
                 <p className="section-label">Services</p>
                 <h2 id="services-title">What I build.</h2>
               </div>
-              <p className="section-intro">
+              <p className="section-intro" data-anim="fade-up" data-delay="1">
                 Focused on reliable development — from first working version to live launch and
                 ongoing updates.
               </p>
             </div>
 
             <ul className="ledger-list services-list">
-              {services.map((service) => (
-                <li key={service.name} className="ledger-row" data-reveal>
+              {services.map((service, i) => (
+                <li
+                  key={service.name}
+                  className="ledger-row"
+                  data-anim="ledger-in"
+                  data-delay={String(i)}
+                >
                   <h3>{service.name}</h3>
                   <p>{service.description}</p>
                   <span className="ledger-meta">{service.scope}</span>
@@ -127,19 +139,24 @@ export default function Home() {
         {/* 6. Process */}
         <section className="section process-section" id="process" aria-labelledby="process-title">
           <div className="section-shell">
-            <div className="section-head" data-reveal>
-              <div className="section-title-group">
+            <div className="section-head">
+              <div className="section-title-group" data-anim="mask-up">
                 <p className="section-label">Process</p>
                 <h2 id="process-title">From idea to live URL.</h2>
               </div>
-              <p className="section-intro">
+              <p className="section-intro" data-anim="fade-up" data-delay="1">
                 A simple four-step workflow keeps every project transparent and easy to follow.
               </p>
             </div>
 
             <ol className="process-grid">
-              {processSteps.map((step) => (
-                <li key={step.title} className="process-item" data-reveal>
+              {processSteps.map((step, i) => (
+                <li
+                  key={step.title}
+                  className="process-item"
+                  data-anim="card-pop"
+                  data-delay={String(i)}
+                >
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </li>
@@ -165,7 +182,7 @@ export default function Home() {
                   decoding="async"
                 />
               */}
-              <figure className="portrait-frame" data-reveal>
+              <figure className="portrait-frame" data-anim="curtain">
                 <div className="portrait-canvas" aria-hidden="true">
                   <span className="portrait-monogram">NB</span>
                   <span className="portrait-accent-line" />
@@ -177,24 +194,24 @@ export default function Home() {
               </figure>
 
               <div className="about-content">
-                <div className="section-title-group" data-reveal>
+                <div className="section-title-group" data-anim="mask-up">
                   <p className="section-label">About</p>
                   <h2 id="about-title">Hey, I’m Nabil.</h2>
                 </div>
 
-                <p className="about-bio" data-reveal>
+                <p className="about-bio" data-anim="fade-up" data-delay="1">
                   I’m a web and app developer based in Bangladesh. My background started around
                   interfaces at Frooxi, and it quickly turned into building complete websites,
                   online stores, and apps that people actually use every day.
                 </p>
 
                 <div className="journey" id="journey" aria-labelledby="journey-title">
-                  <h3 id="journey-title" data-reveal>
+                  <h3 id="journey-title" data-anim="fade-up">
                     My journey
                   </h3>
                   <ol className="journey-list">
-                    {journey.map((item) => (
-                      <li key={item.title} data-reveal>
+                    {journey.map((item, i) => (
+                      <li key={item.title} data-anim="slide-right" data-delay={String(i)}>
                         <div className="journey-heading">
                           <span className="journey-period">{item.period}</span>
                           <h4>{item.title}</h4>
@@ -211,19 +228,29 @@ export default function Home() {
 
         {/* 8. Contact */}
         <section className="section contact-section" id="contact" aria-labelledby="contact-title">
-          <div className="section-shell contact-inner" data-reveal>
-            <p className="section-label">Contact</p>
-            <h2 id="contact-title">Have a project in&nbsp;mind?</h2>
-            <p className="contact-lead">
+          <div className="ambient-orbs ambient-orbs--contact" aria-hidden="true">
+            <span />
+            <span />
+          </div>
+          <div className="section-shell contact-inner">
+            <p className="section-label" data-anim="fade-up">
+              Contact
+            </p>
+            <h2 id="contact-title" data-anim="mask-up" data-delay="1">
+              Have a project in&nbsp;mind?
+            </h2>
+            <p className="contact-lead" data-anim="fade-up" data-delay="2">
               Tell me what kind of website or app you want to build, and I’ll get back to you with
               the clearest next step.
             </p>
-            <ContactActions />
+            <div className="contact-actions-anim" data-anim="rise-scale" data-delay="3">
+              <ContactActions />
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="site-footer">
+      <footer className="site-footer" data-anim="fade-up">
         <div className="section-shell footer-inner">
           <a className="footer-brand" href="#home">
             Nabil Bin Kamal

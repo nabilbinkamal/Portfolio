@@ -29,13 +29,19 @@ export default function SpotlightSection() {
   return (
     <section className="section spotlight-section" id="spotlight" aria-labelledby="spotlight-title">
       <div className="section-shell">
-        <div className="spotlight-top" data-reveal>
-          <div className="section-title-group">
+        <div className="spotlight-top">
+          <div className="section-title-group" data-anim="mask-up">
             <p className="section-label">Closer look</p>
             <h2 id="spotlight-title">Inside two builds.</h2>
           </div>
 
-          <div className="spotlight-tabs" role="tablist" aria-label="Choose a featured project">
+          <div
+            className="spotlight-tabs"
+            role="tablist"
+            aria-label="Choose a featured project"
+            data-anim="fade-up"
+            data-delay="1"
+          >
             <span
               className="spotlight-tab-indicator"
               aria-hidden="true"
@@ -69,6 +75,7 @@ export default function SpotlightSection() {
           role="tabpanel"
           aria-labelledby={`tab-${current.id}`}
           className="spotlight-panel is-switching"
+          data-anim="rise-scale"
         >
           <div className="spotlight-copy">
             <p className="spotlight-role">{current.role}</p>
