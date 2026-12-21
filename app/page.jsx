@@ -1,4 +1,4 @@
-import { journey, processSteps, services } from './data';
+import { FIVERR_URL, WHATSAPP_URL, journey, processSteps, services } from './data';
 import ContactActions from './contact-actions';
 import MotionEffects from './motion-effects';
 import SiteHeader from './site-header';
@@ -251,19 +251,55 @@ export default function Home() {
       </main>
 
       <footer className="site-footer" data-anim="fade-up">
-        <div className="section-shell footer-inner">
-          <a className="footer-brand" href="#home">
-            Nabil Bin Kamal
-          </a>
-          <nav aria-label="Footer navigation" className="footer-links">
-            <a href="#work">Work</a>
-            <a href="#services">Services</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
-          </nav>
-          <a className="footer-top" href="#home">
-            Back to top
-          </a>
+        <div className="section-shell">
+          <div className="footer-grid">
+            <div className="footer-brand-col">
+              <a className="brand footer-brand" href="#home" aria-label="Nabil Bin Kamal home">
+                <span className="brand-mark" aria-hidden="true">
+                  N
+                </span>
+                <span>Nabil Bin Kamal</span>
+              </a>
+              <p className="footer-tagline">
+                Web and app developer building fast sites, online stores, and practical digital
+                products from idea to live launch.
+              </p>
+              <p className="footer-availability">
+                <span className="status-dot" aria-hidden="true" />
+                Available for new projects
+              </p>
+            </div>
+
+            <div className="footer-col">
+              <p className="footer-col-title">Explore</p>
+              <nav aria-label="Footer navigation" className="footer-nav">
+                <a href="#work">Work</a>
+                <a href="#services">Services</a>
+                <a href="#process">Process</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+              </nav>
+            </div>
+
+            <div className="footer-col">
+              <p className="footer-col-title">Connect</p>
+              <nav aria-label="Contact links" className="footer-nav">
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                  WhatsApp <span aria-hidden="true">↗</span>
+                </a>
+                <a href={FIVERR_URL} target="_blank" rel="noopener noreferrer">
+                  Fiverr <span aria-hidden="true">↗</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <p className="footer-copy">© 2026 Nabil Bin Kamal. All rights reserved.</p>
+            <a className="footer-top" href="#home">
+              Back to top <span aria-hidden="true">↑</span>
+            </a>
+          </div>
         </div>
       </footer>
     </>
