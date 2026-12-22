@@ -4,13 +4,28 @@ import { useEffect, useRef, useState } from 'react';
 import { projects } from './data';
 import ProjectPreview from './project-preview';
 
+const filterOptions = [
+  { id: 'all', label: 'All' },
+  { id: 'ecommerce', label: 'E-commerce' },
+  { id: 'community', label: 'Community' },
+];
+
 export default function WorkSection() {
   const [viewMode, setViewMode] = useState('gallery');
+  const [filter, setFilter] = useState('all');
   const [activeProject, setActiveProject] = useState(null);
   const [hoveredId, setHoveredId] = useState(projects[0].id);
   const lastTriggerRef = useRef(null);
   const closeBtnRef = useRef(null);
-  const modalRef = useRef(null);
+
+  const visibleProjects =
+    filter === 'all' ? projects : projects.filter((item) => item.filterGroup === filter);
+
+  useEffect(() => {
+    if (!visibleProjects.some((item) => item.id === hoveredId) && visibleProjects[0]) {
+      setHoveredId(visibleProjects[0].id);
+    }
+  }, [filter, hoveredId, visibleProjects]);
 
   useEffect(() => {
     if (!activeProject) return undefined;
@@ -23,6 +38,10 @@ export default function WorkSection() {
       if (event.key === 'Escape') {
         event.preventDefault();
         closeModal();
+      } else if (event.key === 'ArrowRight') {
+        stepModal(1);
+      } else if (event.key === 'ArrowLeft') {
+        stepModal(-1);
       }
     }
 
@@ -43,6 +62,13 @@ export default function WorkSection() {
     requestAnimationFrame(() => {
       lastTriggerRef.current?.focus();
     });
+  }
+
+  function stepModal(delta) {
+    if (!activeProject) return;
+    const idx = projects.findIndex((item) => item.id === activeProject.id);
+    const next = projects[(idx + delta + projects.length) % projects.length];
+    if (next) setActiveProject(next);
   }
 
   function handleTiltMove(event) {
@@ -66,7 +92,11 @@ export default function WorkSection() {
     card.style.removeProperty('--my');
   }
 
-  const hoveredProject = projects.find((item) => item.id === hoveredId) ?? projects[0];
+  const hoveredProject =
+    visibleProjects.find((item) => item.id === hoveredId) ?? visibleProjects[0] ?? projects[0];
+  const activeIndex = activeProject
+    ? projects.findIndex((item) => item.id === activeProject.id)
+    : -1;
 
   return (
     <section className="section work-section" id="work" aria-labelledby="work-title">
@@ -81,105 +111,132 @@ export default function WorkSection() {
             <p className="section-intro">
               Click any project to inspect a closer preview, or open the live website directly.
             </p>
-            <div className="view-switch" role="group" aria-label="Choose project view">
-              <span
-                className="view-switch-indicator"
-                aria-hidden="true"
-                style={{ transform: viewMode === 'index' ? 'translateX(100%)' : 'translateX(0%)' }}
-              />
-              <button
-                type="button"
-                className={viewMode === 'gallery' ? 'is-active' : undefined}
-                aria-pressed={viewMode === 'gallery'}
-                onClick={() => setViewMode('gallery')}
-              >
-                Gallery
-              </button>
-              <button
-                type="button"
-                className={viewMode === 'index' ? 'is-active' : undefined}
-                aria-pressed={viewMode === 'index'}
-                onClick={() => setViewMode('index')}
-              >
-                Index
-              </button>
-            </div>
+          </div>
+        </div>
+
+        <div className="work-toolbar" data-anim="fade-up" data-delay="1">
+          <div className="filter-chips" role="group" aria-label="Filter projects by type">
+            {filterOptions.map((option) => {
+              const count =
+                option.id === 'all'
+                  ? projects.length
+                  : projects.filter((item) => item.filterGroup === option.id).length;
+              const active = filter === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={`filter-chip${active ? ' is-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => setFilter(option.id)}
+                >
+                  <span>{option.label}</span>
+                  <span className="filter-count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="view-switch" role="group" aria-label="Choose project view">
+            <span
+              className="view-switch-indicator"
+              aria-hidden="true"
+              style={{ transform: viewMode === 'index' ? 'translateX(100%)' : 'translateX(0%)' }}
+            />
+            <button
+              type="button"
+              className={viewMode === 'gallery' ? 'is-active' : undefined}
+              aria-pressed={viewMode === 'gallery'}
+              onClick={() => setViewMode('gallery')}
+            >
+              Gallery
+            </button>
+            <button
+              type="button"
+              className={viewMode === 'index' ? 'is-active' : undefined}
+              aria-pressed={viewMode === 'index'}
+              onClick={() => setViewMode('index')}
+            >
+              Index
+            </button>
           </div>
         </div>
 
         {viewMode === 'gallery' ? (
           <div className="work-gallery">
-            {projects.map((project, index) => {
+            {visibleProjects.map((project, index) => {
+              const isWide = filter === 'all' && (project.layout === 'wide-left' || project.layout === 'wide-right');
+              const cardLayout = isWide ? project.layout : 'split';
               const cardAnim =
-                project.layout === 'wide-left'
+                cardLayout === 'wide-left'
                   ? 'card-left'
-                  : project.layout === 'wide-right'
+                  : cardLayout === 'wide-right'
                     ? 'card-right'
                     : index % 2 === 1
                       ? 'card-left'
                       : 'card-right';
               return (
-              <article
-                key={project.id}
-                className={`project-card project-card--${project.layout}`}
-                style={{ '--card-accent': project.accent }}
-                data-anim={cardAnim}
-                data-delay={project.layout === 'split' ? String((index + 1) % 2) : '0'}
-                onPointerMove={handleTiltMove}
-                onPointerLeave={handleTiltReset}
-              >
-                <button
-                  type="button"
-                  className="project-preview-trigger"
-                  aria-label={`Open preview of ${project.name}`}
-                  onClick={(event) => openModal(project, event.currentTarget)}
+                <article
+                  key={project.id}
+                  className={`project-card project-card--${cardLayout}`}
+                  style={{ '--card-accent': project.accent }}
+                  data-anim={cardAnim}
+                  data-delay={cardLayout === 'split' ? String((index + 1) % 2) : '0'}
+                  onPointerMove={handleTiltMove}
+                  onPointerLeave={handleTiltReset}
                 >
-                  <ProjectPreview project={project} priority={index === 0} />
-                </button>
+                  <button
+                    type="button"
+                    className="project-preview-trigger"
+                    aria-label={`Open preview of ${project.name}`}
+                    onClick={(event) => openModal(project, event.currentTarget)}
+                  >
+                    <ProjectPreview project={project} priority={index === 0} />
+                  </button>
 
-                <div className="project-body">
-                  <div className="project-meta">
-                    <span>{project.category}</span>
-                    <span className="project-year">{project.year}</span>
+                  <div className="project-body">
+                    <div className="project-meta">
+                      <span>{project.category}</span>
+                      <span className="project-year">{project.year}</span>
+                    </div>
+
+                    <h3>
+                      <button
+                        type="button"
+                        className="project-title-button"
+                        onClick={(event) => openModal(project, event.currentTarget)}
+                      >
+                        {project.name}
+                      </button>
+                    </h3>
+
+                    <p className="project-summary">{project.summary}</p>
+
+                    <ul className="project-tags" aria-label={`${project.name} highlights`}>
+                      {project.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+
+                    <div className="project-footer">
+                      <button
+                        type="button"
+                        className="preview-chip"
+                        onClick={(event) => openModal(project, event.currentTarget)}
+                      >
+                        Quick preview
+                      </button>
+                      <a
+                        className="text-link"
+                        href={project.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Visit site
+                      </a>
+                    </div>
                   </div>
-
-                  <h3>
-                    <button
-                      type="button"
-                      className="project-title-button"
-                      onClick={(event) => openModal(project, event.currentTarget)}
-                    >
-                      {project.name}
-                    </button>
-                  </h3>
-
-                  <p className="project-summary">{project.summary}</p>
-
-                  <ul className="project-tags" aria-label={`${project.name} highlights`}>
-                    {project.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-
-                  <div className="project-footer">
-                    <button
-                      type="button"
-                      className="preview-chip"
-                      onClick={(event) => openModal(project, event.currentTarget)}
-                    >
-                      Quick preview
-                    </button>
-                    <a
-                      className="text-link"
-                      href={project.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Visit site
-                    </a>
-                  </div>
-                </div>
-              </article>
+                </article>
               );
             })}
           </div>
@@ -193,7 +250,7 @@ export default function WorkSection() {
                 <span>Action</span>
               </div>
               <ul>
-                {projects.map((project) => (
+                {visibleProjects.map((project) => (
                   <li key={project.id}>
                     <div
                       className={`work-index-row${hoveredId === project.id ? ' is-hovered' : ''}`}
@@ -240,7 +297,6 @@ export default function WorkSection() {
           }}
         >
           <div
-            ref={modalRef}
             className="project-modal"
             role="dialog"
             aria-modal="true"
@@ -268,12 +324,28 @@ export default function WorkSection() {
             </div>
 
             <div className="project-modal-body">
+              <dl className="modal-facts">
+                <div>
+                  <dt>Type</dt>
+                  <dd>{activeProject.category}</dd>
+                </div>
+                <div>
+                  <dt>Year</dt>
+                  <dd>{activeProject.year}</dd>
+                </div>
+                <div>
+                  <dt>Domain</dt>
+                  <dd>{activeProject.domain}</dd>
+                </div>
+              </dl>
+
               <p>{activeProject.fullStory}</p>
               <ul className="project-modal-tags" aria-label="Highlights">
                 {activeProject.highlights.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+
               <div className="project-modal-actions">
                 <a
                   className="button-primary"
@@ -286,6 +358,25 @@ export default function WorkSection() {
                 <a className="button-secondary" href="#contact" onClick={closeModal}>
                   Build something similar
                 </a>
+                <div className="modal-pager" role="group" aria-label="Switch project">
+                  <button
+                    type="button"
+                    aria-label="Previous project"
+                    onClick={() => stepModal(-1)}
+                  >
+                    ← Prev
+                  </button>
+                  <span className="modal-count">
+                    {activeIndex + 1} / {projects.length}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next project"
+                    onClick={() => stepModal(1)}
+                  >
+                    Next →
+                  </button>
+                </div>
               </div>
             </div>
           </div>

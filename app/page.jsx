@@ -1,6 +1,14 @@
-import { FIVERR_URL, WHATSAPP_URL, journey, processSteps, services } from './data';
+import {
+  FIVERR_URL,
+  WHATSAPP_URL,
+  journey,
+  overviewMetrics,
+  processSteps,
+} from './data';
 import ContactActions from './contact-actions';
+import MobileDock from './mobile-dock';
 import MotionEffects from './motion-effects';
+import ServicesSection from './services-section';
 import SiteHeader from './site-header';
 import SpotlightSection from './spotlight-section';
 import WorkSection from './work-section';
@@ -16,7 +24,7 @@ export default function Home() {
       <MotionEffects />
 
       <main id="main" tabIndex="-1">
-        {/* 1. Opening / Hero */}
+        {/* 1. Opening / Hero (kept at 65% height) */}
         <section className="hero" id="home" aria-labelledby="hero-title">
           <div className="hero-visual" aria-hidden="true" />
           <div className="hero-ambient" aria-hidden="true" />
@@ -64,7 +72,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 2. Overview / First-Scroll Statement */}
+        {/* 2. Overview + Verified Trust Metrics */}
         <section className="section overview-section" id="overview" aria-labelledby="overview-title">
           <div className="section-shell">
             <div className="overview-grid">
@@ -82,61 +90,33 @@ export default function Home() {
               </div>
             </div>
 
-            <dl className="overview-facts">
-              <div data-anim="rise-scale" data-delay="0">
-                <dt>Focus</dt>
-                <dd>Websites, e-commerce stores &amp; apps</dd>
-              </div>
-              <div data-anim="rise-scale" data-delay="1">
-                <dt>Live work</dt>
-                <dd>4 shipped websites across retail &amp; gaming</dd>
-              </div>
-              <div data-anim="rise-scale" data-delay="2">
-                <dt>Working with me</dt>
-                <dd>Direct communication via WhatsApp or Fiverr</dd>
-              </div>
+            <dl className="metrics-strip">
+              {overviewMetrics.map((metric, i) => (
+                <div
+                  key={metric.label}
+                  className="metric-item"
+                  data-anim="rise-scale"
+                  data-delay={String(Math.min(i, 3))}
+                >
+                  <dt className="metric-label">{metric.label}</dt>
+                  <dd className="metric-value">{metric.value}</dd>
+                  <dd className="metric-note">{metric.note}</dd>
+                </div>
+              ))}
             </dl>
           </div>
         </section>
 
-        {/* 3. Selected Work (Browser-framed previews + Modal + Index) */}
+        {/* 3. Selected Work (Filters + Gallery/Index + Modal Pager) */}
         <WorkSection />
 
         {/* 4. Closer Look Spotlight */}
         <SpotlightSection />
 
-        {/* 5. Services */}
-        <section className="section services-section" id="services" aria-labelledby="services-title">
-          <div className="section-shell">
-            <div className="section-head">
-              <div className="section-title-group" data-anim="mask-up">
-                <p className="section-label">Services</p>
-                <h2 id="services-title">What I build.</h2>
-              </div>
-              <p className="section-intro" data-anim="fade-up" data-delay="1">
-                Focused on reliable development — from first working version to live launch and
-                ongoing updates.
-              </p>
-            </div>
+        {/* 5. Services (Interactive Expandable Deliverables) */}
+        <ServicesSection />
 
-            <ul className="ledger-list services-list">
-              {services.map((service, i) => (
-                <li
-                  key={service.name}
-                  className="ledger-row"
-                  data-anim="ledger-in"
-                  data-delay={String(i)}
-                >
-                  <h3>{service.name}</h3>
-                  <p>{service.description}</p>
-                  <span className="ledger-meta">{service.scope}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 6. Process */}
+        {/* 6. Process (Connected Timeline) */}
         <section className="section process-section" id="process" aria-labelledby="process-title">
           <div className="section-shell">
             <div className="section-head">
@@ -157,6 +137,7 @@ export default function Home() {
                   data-anim="card-pop"
                   data-delay={String(i)}
                 >
+                  <span className="process-node" aria-hidden="true" />
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </li>
@@ -226,7 +207,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 8. Contact */}
+        {/* 8. Contact (Project-Type Quick Launcher + WhatsApp / Fiverr) */}
         <section className="section contact-section" id="contact" aria-labelledby="contact-title">
           <div className="ambient-orbs ambient-orbs--contact" aria-hidden="true">
             <span />
@@ -240,8 +221,8 @@ export default function Home() {
               Have a project in&nbsp;mind?
             </h2>
             <p className="contact-lead" data-anim="fade-up" data-delay="2">
-              Tell me what kind of website or app you want to build, and I’ll get back to you with
-              the clearest next step.
+              Pick what you want to build and send a ready-to-go message directly on WhatsApp, or
+              start an order on Fiverr.
             </p>
             <div className="contact-actions-anim" data-anim="rise-scale" data-delay="3">
               <ContactActions />
@@ -302,6 +283,8 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      <MobileDock />
     </>
   );
 }

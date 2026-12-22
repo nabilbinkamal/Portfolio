@@ -1,9 +1,20 @@
 export const WHATSAPP_NUMBER = '8801711673299';
-export const WHATSAPP_DISPLAY = '+880 1711-673299';
-export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  'Hi Nabil, I’d like to talk about building a website or app.',
-)}`;
 export const FIVERR_URL = 'https://www.fiverr.com/nabil_bin_kamal/';
+
+export function buildWhatsAppUrl(message) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+export const WHATSAPP_URL = buildWhatsAppUrl(
+  'Hi Nabil, I’d like to talk about building a website or app.',
+);
+
+export const overviewMetrics = [
+  { value: '4', label: 'Live websites', note: 'Retail & gaming launches' },
+  { value: '465K+', label: 'Community reach', note: 'Across Desk Kingdom groups' },
+  { value: 'Full-stack', label: 'Build scope', note: 'Frontend, API & database' },
+  { value: 'Direct', label: 'Communication', note: 'WhatsApp or Fiverr, 1-on-1' },
+];
 
 export const projects = [
   {
@@ -12,10 +23,12 @@ export const projects = [
     domain: 'arhamclothing.com',
     href: 'https://arhamclothing.com',
     category: 'E-commerce website',
+    filterGroup: 'ecommerce',
     year: '2026',
     role: 'End-to-end storefront build',
     image: '/images/arham-live.webp',
-    imageAlt: 'Live desktop screenshot of the Arham Clothing storefront showing The New Standard hero and featured everyday essentials',
+    imageAlt:
+      'Live desktop screenshot of the Arham Clothing storefront showing The New Standard hero and featured everyday essentials',
     previewMode: 'live-capture',
     previewNote: 'Live capture from arhamclothing.com',
     summary:
@@ -32,6 +45,7 @@ export const projects = [
     domain: 'deskkingdom.online',
     href: 'https://deskkingdom.online',
     category: 'Community platform',
+    filterGroup: 'community',
     year: '2026',
     role: 'Community marketplace build',
     image: '/images/desk-kingdom.webp',
@@ -52,6 +66,7 @@ export const projects = [
     domain: 'aureonbd.com',
     href: 'https://aureonbd.com',
     category: 'Full-stack store',
+    filterGroup: 'ecommerce',
     year: '2026',
     role: 'Full-stack e-commerce build',
     image: '/images/aureon.webp',
@@ -72,6 +87,7 @@ export const projects = [
     domain: 'blackholegadget.shop',
     href: 'https://blackholegadget.shop',
     category: 'E-commerce store',
+    filterGroup: 'ecommerce',
     year: '2026',
     role: 'Online gadget store build',
     image: '/images/blackhole-gadget.webp',
@@ -125,28 +141,79 @@ export const spotlights = [
 
 export const services = [
   {
+    id: 'website',
     name: 'Website development',
     description:
       'Custom business sites, brand storefronts, and community platforms built for speed, clean code, and responsive mobile layouts.',
     scope: 'Business sites · Brand launches',
+    deliverables: [
+      'Responsive desktop, tablet & phone layouts',
+      'Clean navigation, smooth transitions & SEO basics',
+      'Domain deployment & launch verification',
+    ],
+    inquiry: 'Hi Nabil, I’d like to build a custom website. Can we discuss scope and timeline?',
   },
   {
+    id: 'app',
     name: 'App development',
     description:
       'Practical web and mobile apps shaped around real user flows — from early prototype to a working, shippable release.',
     scope: 'Web apps · Mobile builds',
+    deliverables: [
+      'Interactive screens, forms & user accounts',
+      'Connected APIs & persistent data storage',
+      'Real-device testing across screen sizes',
+    ],
+    inquiry: 'Hi Nabil, I have an app idea I want to build. When are you free to talk?',
   },
   {
+    id: 'ecommerce',
     name: 'E-commerce storefronts',
     description:
       'Complete online stores with product catalogs, carts, wishlists, order tracking, customer accounts, and Cash on Delivery checkout.',
     scope: 'Cart · Auth · Backend APIs',
+    deliverables: [
+      'Categories, product pages, search & wishlist',
+      'Shopping bag, Cash on Delivery & order tracking',
+      'Admin management, backend API & database setup',
+    ],
+    inquiry: 'Hi Nabil, I want to launch an online store. Let’s talk about features and pricing.',
   },
   {
+    id: 'maintenance',
     name: 'Updates & maintenance',
     description:
       'Ongoing feature additions, performance improvements, bug fixes, and domain updates for websites and apps already live.',
     scope: 'Fixes · New features',
+    deliverables: [
+      'Mobile layout polish & speed fixes',
+      'New sections, pages & backend tweaks',
+      'Live bug resolution & reliable redeploys',
+    ],
+    inquiry: 'Hi Nabil, I need updates and fixes on an existing website or app.',
+  },
+];
+
+export const inquiryPresets = [
+  {
+    id: 'website',
+    label: 'Website',
+    message: 'Hi Nabil, I’d like to build a website for my brand or business.',
+  },
+  {
+    id: 'store',
+    label: 'Online store',
+    message: 'Hi Nabil, I want to build an e-commerce store with Cash on Delivery checkout.',
+  },
+  {
+    id: 'app',
+    label: 'Web / mobile app',
+    message: 'Hi Nabil, I want to build a web or mobile app and would love to share the idea.',
+  },
+  {
+    id: 'updates',
+    label: 'Updates & fixes',
+    message: 'Hi Nabil, I have an existing site or app that needs updates and improvements.',
   },
 ];
 

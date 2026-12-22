@@ -2,6 +2,7 @@ export default function ProjectPreview({ project, priority = false, size = 'card
   const { id, domain, image, imageAlt, previewMode } = project;
   const imgWidth = id === 'arham-clothing' ? 1280 : 1344;
   const imgHeight = id === 'arham-clothing' ? 800 : 756;
+  const isLive = previewMode === 'live-capture';
 
   return (
     <div className={`browser-frame browser-frame--${size}`}>
@@ -12,8 +13,9 @@ export default function ProjectPreview({ project, priority = false, size = 'card
           <i />
         </span>
         <span className="browser-url">{domain}</span>
-        <span className="browser-status">
-          {previewMode === 'live-capture' ? 'Live' : 'Preview'}
+        <span className={`browser-status${isLive ? ' is-live' : ''}`}>
+          {isLive ? <i className="live-dot" /> : null}
+          {isLive ? 'Live' : 'Preview'}
         </span>
       </div>
 
@@ -85,6 +87,12 @@ export default function ProjectPreview({ project, priority = false, size = 'card
               <span className="mock-pill mock-pill--gold">Browse Collection</span>
             </div>
           </div>
+        ) : null}
+
+        {size === 'card' ? (
+          <span className="preview-hover-cue" aria-hidden="true">
+            View case study →
+          </span>
         ) : null}
 
         <span className="browser-sheen" aria-hidden="true" />

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { FIVERR_URL, WHATSAPP_URL } from './data';
 
 const navLinks = [
   { id: 'work', label: 'Work' },
@@ -20,7 +21,7 @@ export default function SiteHeader() {
     const desktopQuery = window.matchMedia('(min-width: 761px)');
 
     function updateHeader() {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 36);
       const visible = sections.find(
         (section) => section.getBoundingClientRect().top <= window.innerHeight * 0.35,
       );
@@ -43,6 +44,15 @@ export default function SiteHeader() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [menuOpen]);
+
   function handleKeyDown(event) {
     if (event.key === 'Escape' && menuOpen) {
       setMenuOpen(false);
@@ -56,7 +66,9 @@ export default function SiteHeader() {
       onKeyDown={handleKeyDown}
     >
       <a className="brand" href="#home" aria-label="Nabil Bin Kamal home">
-        <span className="brand-mark" aria-hidden="true">N</span>
+        <span className="brand-mark" aria-hidden="true">
+          N
+        </span>
         <span>Nabil Bin Kamal</span>
       </a>
 
@@ -76,23 +88,46 @@ export default function SiteHeader() {
         className={menuOpen ? 'is-open' : undefined}
         aria-label="Main navigation"
       >
-        {navLinks.map(({ id, label, mobileOnly }) => {
-          const isCurrent =
-            activeSection === id ||
-            (id === 'work' && activeSection === 'spotlight') ||
-            (id === 'services' && activeSection === 'process');
-          return (
-            <a
-              key={id}
-              href={`#${id}`}
-              className={mobileOnly ? 'mobile-only-link' : undefined}
-              aria-current={isCurrent ? 'location' : undefined}
-              onClick={() => setMenuOpen(false)}
-            >
-              {label}
-            </a>
-          );
-        })}
+        <div className="mobile-nav-links">
+          {navLinks.map(({ id, label, mobileOnly }) => {
+            const isCurrent =
+              activeSection === id ||
+              (id === 'work' && activeSection === 'spotlight') ||
+              (id === 'services' && activeSection === 'process');
+            return (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={mobileOnly ? 'mobile-only-link' : undefined}
+                aria-current={isCurrent ? 'location' : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {label}
+              </a>
+            );
+          })}
+        </div>
+
+        <div className="mobile-nav-actions">
+          <a
+            className="button-primary"
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenuOpen(false)}
+          >
+            Message on WhatsApp
+          </a>
+          <a
+            className="button-secondary"
+            href={FIVERR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenuOpen(false)}
+          >
+            Hire me on Fiverr
+          </a>
+        </div>
       </nav>
 
       <a className="header-cta" href="#contact">
