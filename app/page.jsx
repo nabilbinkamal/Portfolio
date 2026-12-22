@@ -150,23 +150,17 @@ export default function Home() {
         <section className="section about-section" id="about" aria-labelledby="about-title">
           <div className="section-shell">
             <div className="about-layout">
-              {/*
-                Portrait slot: To add your photo later, save it as
-                public/images/nabil-portrait.jpg and replace the
-                .portrait-monogram block below with:
-                <img
-                  src="/images/nabil-portrait.jpg"
-                  alt="Portrait of Nabil Bin Kamal"
-                  width="800"
-                  height="1000"
-                  loading="lazy"
-                  decoding="async"
-                />
-              */}
               <figure className="portrait-frame" data-anim="curtain">
-                <div className="portrait-canvas" aria-hidden="true">
-                  <span className="portrait-monogram">NB</span>
-                  <span className="portrait-accent-line" />
+                <div className="portrait-canvas">
+                  <img
+                    src="/images/nabil-portrait.webp"
+                    alt="Portrait of Nabil Bin Kamal"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="portrait-accent-line" aria-hidden="true" />
                 </div>
                 <figcaption>
                   <span>Nabil Bin Kamal</span>
